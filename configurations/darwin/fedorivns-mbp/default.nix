@@ -33,6 +33,8 @@ in
     "2001:4860:4860::8844"
   ];
 
+  nix.linux-builder.enable = true;
+
   home-manager.users.fedorivn.home.packages = with pkgs; [
     iina
     zoom-us
