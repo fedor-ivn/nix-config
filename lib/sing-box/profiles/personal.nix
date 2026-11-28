@@ -6,8 +6,7 @@
 # nothing of its own to the match-lists — it *is* core plus the tunnel egress —
 # so the lists below read as the shortest possible statement of that shape.
 #
-# Returns an attrset, rendered by ../render.nix. Design notes:
-# openspec/specs/split-tunnel-router/.
+# Returns an attrset, rendered by ../render.nix.
 { lib
 , platform
   # The subscription nodes plus the `proxy-auto` urltest and `proxy` selector

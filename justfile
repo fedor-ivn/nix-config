@@ -45,6 +45,11 @@ refresh-sing-box-subscription:
   # `just exclude-sing-box-nodes`. Optional: an absent key excludes nothing.
   excluded="$(sops decrypt --extract '["sing-box"]["excluded-nodes"]' secrets.yaml 2>/dev/null || true)"
   excluded="${excluded:-[]}"
+  # The provider serves sing-box JSON only at the `/singbox` *path suffix*; a
+  # `?client_type=singbox` query is ignored and yields the base64 v2ray URI list
+  # instead. The SFM user-agent gets the same JSON from the bare URL. Its
+  # response is byte-identical across fetches, which is what makes pinning the
+  # nodes into secrets.yaml safe rather than a snapshot that silently drifts.
   fetched="$(curl -fsS --max-time 30 -A 'SFM/1.14.0' "$url/singbox" \
     | jq -c '[ .outbounds[]
                | select(.type | IN("direct","block","dns","selector","urltest") | not)

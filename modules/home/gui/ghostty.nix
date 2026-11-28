@@ -1,8 +1,7 @@
 { config, pkgs, lib, ... }:
 # Only the terminal emulator itself is desktop-gated. Remote terminfo for
 # NixOS hosts comes from `pkgs.ghostty.terminfo` in
-# modules/nixos/common/default.nix, so headless hosts stay valid SSH targets
-# (see openspec/specs/ghostty-ssh-terminfo).
+# modules/nixos/common/default.nix, so headless hosts stay valid SSH targets.
 lib.mkIf config.me.gui.enable {
   programs.ghostty = {
     enable = true;

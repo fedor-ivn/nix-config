@@ -22,6 +22,10 @@
     };
   };
 
+  # Renames this host's boot entries so the thinkpad's activation does not
+  # garbage-collect them off the shared ESP, and forces `default @saved` past
+  # the installer's own `default` line. Full reasoning on the matching block in
+  # configurations/nixos/fedorivns-thinkpad/default.nix.
   boot.loader.systemd-boot = {
     enable = true;
     extraInstallCommands = ''
@@ -62,6 +66,10 @@
 
   home-manager.users.fedorivn.me.prompt.hostnameColor = "bold bright-red";
 
+  # nixos-rebuild runs under sudo, which strips SSH_AUTH_SOCK — and with it the
+  # agent forwarded from the deploying mac, which is the only way the private
+  # nix-secrets input gets fetched here (see the ssh block in
+  # configurations/darwin/fedorivns-mbp/default.nix).
   security.sudo.extraConfig = "Defaults env_keep+=SSH_AUTH_SOCK";
 
   system.stateVersion = "26.05";

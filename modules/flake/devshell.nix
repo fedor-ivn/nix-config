@@ -6,7 +6,6 @@
       packages = with pkgs; [
         just
         nixd
-        openspec
       ];
     };
   };

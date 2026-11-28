@@ -9,8 +9,7 @@ lib.mkIf config.me.gui.enable {
         wl-clipboard-rs
         telegram-desktop
         # Were "tmp disabled on ThinkPad" back when this list had no real
-        # toggle. openspec/specs/thinkpad-package-optimization still expects
-        # them on the ThinkPad — re-add here, or per-host, once decided.
+        # toggle. Re-add here, or per-host, once decided.
         # libreoffice
         # ungoogled-chromium
       ];

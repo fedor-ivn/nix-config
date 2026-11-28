@@ -253,7 +253,7 @@ rather than two.
 ## 7. Verification
 
 1. `git add` new files — **untracked files are invisible to Nix** (per
-   `openspec/config.yaml`). Easy to lose an hour to this.
+   `AGENTS.md`). Easy to lose an hour to this.
 2. `just check` → `nix flake check`. A malformed rule should fail here, not at
    runtime. Deliberately break one rule once to confirm the check is live.
 3. `just a homelab`.
@@ -304,7 +304,3 @@ rather than two.
 - **`services.smartd` was not chosen**: its only notification targets are
   mail/wall/X11/systembus — no webhook — so SMART is routed through Prometheus
   instead, keeping one alerting path.
-
-*Optional:* this can be converted into a tracked openspec change
-(`proposal.md` / `design.md` / `tasks.md`) with `/opsx:propose` if you want it
-in `openspec/changes/` rather than as a loose root-level file.

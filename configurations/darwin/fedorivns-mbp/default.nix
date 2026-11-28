@@ -65,6 +65,10 @@ in
     syncthing.enable = true;
   };
 
+  # `just a homelab` builds on the homelab itself, and that build fetches the
+  # private nix-secrets input over SSH. The homelab holds no GitHub key by
+  # design, so it borrows this agent — declared here rather than passed as a
+  # flag so every deploy gets it.
   home-manager.users.fedorivn.programs.ssh = {
     enable = true;
     enableDefaultConfig = false;

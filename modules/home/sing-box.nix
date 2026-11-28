@@ -11,8 +11,7 @@
 # credential enters the world-readable Nix store: the nodes live in secrets.yaml
 # under `sing-box/proxy-outbounds` and are interpolated through a placeholder.
 # Refresh them with `just refresh-sing-box-subscription` — sing-box has no
-# subscription support of its own. Reasoning in
-# openspec/specs/split-tunnel-router/design-notes.md.
+# subscription support of its own.
 #
 # The rendered files are symlinked into ~/.sing-box/<profile>.json (out of
 # store) and, where `programs.singBox.server.enable` is set, served over loopback
