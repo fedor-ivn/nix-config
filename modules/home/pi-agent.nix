@@ -61,6 +61,8 @@ in
 
   sops.secrets."pclaude/anthropic-auth-token" = { };
   sops.secrets."pclaude/anthropic-base-url" = { };
+  sops.secrets."llm-proxy/sa-auth-token" = { };
+  sops.secrets."llm-proxy/base-url" = { };
 
   # The endpoint's chain roots at the corp CA, which node doesn't trust on its
   # own; `certs/tinkoff-root-ca.pem` plus NODE_EXTRA_CA_CERTS covers that for
@@ -77,14 +79,26 @@ in
     mode = "0600";
     content = builtins.toJSON {
       "$schema" = "https://pi.dev/schemas/models.schema.json";
-      providers.llm-proxy = {
+      providers.llm-proxy-claude = {
         baseUrl = config.sops.placeholder."pclaude/anthropic-base-url";
         api = "anthropic-messages";
-        # Read per request, so the token stays out of pi's environment and out
-        # of every command its bash tool spawns.
         apiKey = "!cat ${config.sops.secrets."pclaude/anthropic-auth-token".path}";
         authHeader = true;
         models = proxyModels;
+      };
+      providers.llm-proxy-sa = {
+        baseUrl = "${config.sops.placeholder."llm-proxy/base-url"}/v1";
+        api = "openai-completions";
+        apiKey = "!cat ${config.sops.secrets."llm-proxy/sa-auth-token".path}";
+        authHeader = true;
+        models = [
+          {
+            id = "selectel/z-ai/glm-5.3";
+            name = "GLM-5.3 (llm-proxy SA)";
+            contextWindow = 1310720;
+            input = [ "text" "image" ];
+          }
+        ];
       };
     };
   };
