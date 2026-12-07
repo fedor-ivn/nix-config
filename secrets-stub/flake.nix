@@ -15,7 +15,10 @@
       };
       knownNetworkServices = [ ];
       homebrewCasks = [ ];
-      corpTunnelUser = "";
+      # The corp bridge authorises these on the consumer Mac. Empty here, so a
+      # bootstrap build simply produces no managed authorized_keys entry rather
+      # than a syntactically valid line with no key in it.
+      corpProxyKeys = [ ];
     };
 
     # The private flake also exports `homeModules`, and modules/home/secret-tools.nix
@@ -41,7 +44,6 @@
         secretTool3 = declareOnly "secretTool3";
         secretDockerHelper = declareOnly "secretDockerHelper";
         tunnel = declareOnly "tunnel";
-        tunnelAgent = declareOnly "tunnelAgent";
         sshAliases = declareOnly "sshAliases";
       };
   };

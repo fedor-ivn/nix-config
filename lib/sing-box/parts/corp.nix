@@ -1,7 +1,9 @@
 # The corp bridge: corp domains go over the reverse-SSH SOCKS bridge
 # (127.0.0.1:1080) instead of the profile's egress, and reach it by FakeIP — the
 # bridge's far side owns the routing, so the domains must be resolved *there*,
-# not locally. Only hosts that actually run that bridge use a profile with this.
+# not locally. Only hosts the bridge actually lands on use a profile with this;
+# the corp laptop dials in and plants that listener (nix-secrets
+# `programs.tunnel`), so this host runs nothing for it but sshd.
 #
 # Both rule lists go ahead of any egress rules: matched later, a corp domain
 # would hit the RU checks and resolve through the tunnel's resolver instead of
@@ -61,9 +63,10 @@ rec {
 
   # After the prelude's sniff (there is no domain to match before it).
   #
-  # QUIC is refused ahead of the bridge rule (see `core.reject`): the bridge is
-  # `ssh -D`, which has no SOCKS5 UDP ASSOCIATE, so HTTP/3 to a corp FakeIP
-  # would otherwise go to the bridge and hang until the browser gives up on it.
+  # QUIC is refused ahead of the bridge rule (see `core.reject`): there is no UDP
+  # path across the bridge at all — it is a TCP reverse port-forward, and the
+  # microsocks behind it has no SOCKS5 UDP ASSOCIATE either — so HTTP/3 to a corp
+  # FakeIP would otherwise go to the bridge and hang until the browser gives up.
   routeRules = [
     (core.reject (core.quic // { domain_suffix = domains; }))
     {

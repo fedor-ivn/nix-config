@@ -73,12 +73,46 @@ in
     hoppscotch
   ];
 
+  # The corp Mac pushes its SOCKS proxy here with `ssh -R` (nix-secrets
+  # `programs.tunnel`). This host runs nothing for the bridge but sshd; sing-box
+  # keeps consuming the result at 127.0.0.1:1080 as `socks-tbank`, so the port
+  # below is the same constant as in lib/sing-box/parts/corp.nix and as
+  # `CORP_TUNNEL_BRIDGE_PORT` in the corp side's script — change one and all
+  # three have to move.
+  #
+  # The key is pinned to that one socket and nothing else. Each option earns its
+  # place, and the set was checked against this host's sshd rather than assumed:
+  #
+  #   restrict      drops everything; `port-forwarding` then puts back only
+  #                 forwarding. Note it does NOT stop command execution.
+  #   permitlisten  fixes the `-R` listener to exactly this socket. Spelled
+  #                 `127.0.0.1` rather than `localhost` because that is the
+  #                 literal the corp side sends — ssh only sends `localhost`
+  #                 when the listen host is omitted — and the match is verbatim.
+  #   permitopen    shuts `-L`. Without it the key opens `direct-tcpip` to
+  #                 anything this Mac can reach; in testing it pivoted straight
+  #                 to the homelab's sshd. `permitopen="none"` is documented for
+  #                 sshd_config's PermitOpen but is *rejected* here: the whole
+  #                 key line stops parsing and authentication fails outright, so
+  #                 the deny is spelled as a dead socket instead.
+  #   command       covers what `restrict` leaves open. `-N` requests no command,
+  #                 so the bridge itself never notices.
+  #
+  # nix-darwin serves these through `AuthorizedKeysCommand`, which sshd consults
+  # *after* ~/.ssh/authorized_keys — an unrestricted copy of the same key left
+  # in that file matches first and silently defeats every option above.
+  users.users.fedorivn.openssh.authorizedKeys.keys = map
+    (
+      key:
+      ''restrict,port-forwarding,permitopen="127.0.0.1:1",permitlisten="127.0.0.1:1080",command="/usr/bin/false" ${key}''
+    )
+    secrets.corpProxyKeys;
+
   home-manager.users.fedorivn.me.gui.enable = true;
   home-manager.users.fedorivn.me.prompt.hostnameColor = "bold bright-purple";
 
   home-manager.users.fedorivn.programs = {
     codex.enable = true;
-    tunnelAgent.enable = true;
     secretTool1.enable = true;
     secretTool2.enable = true;
     secretTool3.enable = true;

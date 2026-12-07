@@ -667,11 +667,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1792154847,
-        "narHash": "sha256-GkDZOLbLXTLR7gfadBnP7CK2l9HvUhLXYYfAoPn4T/U=",
+        "lastModified": 1796633181,
+        "narHash": "sha256-jNamz21epKAO5j3ovAi11dWLqd9iqHlJW4dHhqFfsvQ=",
         "ref": "refs/heads/master",
-        "rev": "80190e2f412d596a7fd8dbc2164aa30b515406a7",
-        "revCount": 24,
+        "rev": "0280ac98eb5d09bd1d72d1c6d04cc01ed0fd58f6",
+        "revCount": 25,
         "type": "git",
         "url": "ssh://git@github.com/fedor-ivn/nix-secrets"
       },
