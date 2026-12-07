@@ -1,4 +1,4 @@
-{ flake, pkgs, ... }:
+{ flake, config, pkgs, ... }:
 let
   secrets = flake.inputs.secrets.values;
 in
@@ -34,6 +34,36 @@ in
   ];
 
   nix.linux-builder.enable = true;
+
+  # Only this host has a Linux builder, so the homelab is registered here rather
+  # than in modules/darwin/builders.nix — `fedorivns-homelab` is a tailnet name
+  # and the corp Mac cannot resolve it.
+  #
+  # The homelab outranks the local VM for both arches: `speedFactor` is per
+  # machine, not per system, so 4 beats the linux-builder's default 1
+  # everywhere. That is deliberate.
+  #
+  # x86_64-linux must land there because it is native: under the VM's qemu-user
+  # it builds, but rustc dies with "uncaught target signal 11 (Segmentation
+  # fault)", so anything Rust-shaped is unbuildable emulated.
+  #
+  # aarch64-linux is emulated on the homelab and slower than the VM, but in
+  # practice the only aarch64 thing built there is the builder VM's own image,
+  # whose closure is almost entirely substituted. Keeping it listed is what
+  # stops a VM that is down or still booting from deadlocking its own rebuild.
+  nix.buildMachines = [
+    {
+      hostName = "fedorivns-homelab";
+      sshUser = "fedorivn";
+      protocol = "ssh-ng";
+      sshKey = "${config.system.primaryUserHome}/.ssh/nix-builder";
+      systems = [ "x86_64-linux" "aarch64-linux" ];
+      maxJobs = 6;
+      speedFactor = 4;
+      supportedFeatures = [ "benchmark" "big-parallel" "kvm" "nixos-test" ];
+      publicHostKey = "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSU9RSmhoM0RhVGRzMTRmSUNxVXY5RDZNY0JEZ0s5MzJsbTAwUzFiY0U2ZXg=";
+    }
+  ];
 
   home-manager.users.fedorivn.home.packages = with pkgs; [
     iina
